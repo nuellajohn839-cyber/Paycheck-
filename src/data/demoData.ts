@@ -1,0 +1,555 @@
+import {
+  Customer,
+  Invoice,
+  Payment,
+  PlatformSettings,
+  ReminderLog,
+  SubscriptionPayment,
+  SupportMessage,
+  UserProfile,
+} from '../types/paychase';
+import { addDaysISO, todayISO } from '../utils/formatters';
+
+export interface DemoTenantData {
+  customers: Customer[];
+  invoices: Invoice[];
+  payments: Payment[];
+  reminderLogs: ReminderLog[];
+}
+
+export interface DemoStoreState {
+  platformSettings: PlatformSettings;
+  users: UserProfile[];
+  tenants: Record<string, DemoTenantData>;
+  subscriptionPayments: SubscriptionPayment[];
+  supportMessages: SupportMessage[];
+}
+
+function monthOffsetISO(monthsAgo: number, day: number): string {
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth() - monthsAgo, day);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const d = String(target.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export const DEMO_FOUNDER_ID = 'demo-owner-001';
+export const DEMO_CUSTOMER_ID = 'demo-user-001';
+export const DEMO_CUSTOMER_2_ID = 'demo-user-002';
+export const DEMO_CUSTOMER_3_ID = 'demo-user-003';
+
+export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
+  founderEmail: 'nuellajohn839@gmail.com',
+  founderDisplayName: 'Your Name (Founder)',
+  founderTitle: 'Founder & CEO',
+  brandName: 'PayChase',
+  brandTagline: 'Get paid. Stay in control.',
+  supportEmail: 'support@paychase.app',
+  allowNewRegistrations: true,
+  starterPlanNgn: 2000,
+  proPlanNgn: 4000,
+  starterPaystackUrl: '',
+  proPaystackUrl: '',
+  paymentInstructions: '',
+  updatedAt: new Date().toISOString(),
+};
+
+export function createInitialDemoData(): DemoStoreState {
+  const today = todayISO();
+  const year = new Date().getFullYear();
+
+  const users: UserProfile[] = [
+    {
+      id: DEMO_FOUNDER_ID,
+      email: 'nuellajohn839@gmail.com',
+      role: 'OWNER',
+      accountStatus: 'active',
+      fullName: 'PayChase Founder',
+      businessName: 'PayChase Technologies',
+      phone: '+234 800 000 0001',
+      businessAddress: 'Victoria Island, Lagos',
+      bankDetails: 'PayChase Operations · Providus Bank · 5400112233',
+      defaultCurrency: 'NGN',
+      defaultPaymentTermsDays: 14,
+      invoicePrefix: 'PCH',
+      defaultCountryCode: '+234',
+      subscriptionPlan: 'pro',
+      subscriptionStatus: 'active',
+      billingCycleStart: monthOffsetISO(1, 1),
+      billingCycleEnd: addDaysISO(today, 25),
+      createdAt: monthOffsetISO(5, 1),
+      isDemo: true,
+    },
+    {
+      id: DEMO_CUSTOMER_ID,
+      email: 'tunde@adebayostudio.ng',
+      role: 'CUSTOMER',
+      accountStatus: 'active',
+      fullName: 'Tunde Adebayo',
+      businessName: 'Adebayo Digital & Print Studio',
+      phone: '+234 803 412 8890',
+      businessAddress: '14 Admiralty Way, Lekki Phase 1, Lagos',
+      bankDetails:
+        'GTBank · 0123456789 · Adebayo Digital Studio\nUSD Domiciliary · Access Bank · 0987654321',
+      defaultCurrency: 'NGN',
+      defaultPaymentTermsDays: 14,
+      invoicePrefix: 'INV',
+      defaultCountryCode: '+234',
+      subscriptionPlan: 'starter',
+      subscriptionStatus: 'active',
+      billingCycleStart: monthOffsetISO(0, 1),
+      billingCycleEnd: addDaysISO(today, 18),
+      createdAt: monthOffsetISO(4, 3),
+      isDemo: true,
+    },
+    {
+      id: DEMO_CUSTOMER_2_ID,
+      email: 'amaka@lagoscraft.ng',
+      role: 'CUSTOMER',
+      accountStatus: 'active',
+      fullName: 'Amaka Nwosu',
+      businessName: 'Lagos Craft Leatherworks',
+      phone: '+234 802 991 3340',
+      businessAddress: 'Surulere, Lagos',
+      bankDetails: 'Zenith Bank · 2011445566 · Lagos Craft',
+      defaultCurrency: 'NGN',
+      defaultPaymentTermsDays: 7,
+      invoicePrefix: 'LC',
+      defaultCountryCode: '+234',
+      subscriptionPlan: 'free',
+      subscriptionStatus: 'free_tier',
+      billingCycleStart: null,
+      billingCycleEnd: null,
+      createdAt: monthOffsetISO(2, 14),
+      isDemo: true,
+    },
+    {
+      id: DEMO_CUSTOMER_3_ID,
+      email: 'kemi@abujaprints.ng',
+      role: 'CUSTOMER',
+      accountStatus: 'active',
+      fullName: 'Kemi Balogun',
+      businessName: 'Abuja Express Prints',
+      phone: '+234 809 551 7720',
+      businessAddress: 'Wuse II, Abuja',
+      bankDetails: 'UBA · 1029384756 · Abuja Express Prints',
+      defaultCurrency: 'NGN',
+      defaultPaymentTermsDays: 14,
+      invoicePrefix: 'AEP',
+      defaultCountryCode: '+234',
+      subscriptionPlan: 'free',
+      subscriptionStatus: 'pending_verification',
+      billingCycleStart: null,
+      billingCycleEnd: null,
+      createdAt: monthOffsetISO(1, 9),
+      isDemo: true,
+    },
+  ];
+
+  // Tenant 1: Tunde Adebayo (Rich sample invoice/customer data)
+  const tundeCustomers: Customer[] = [
+    {
+      id: 'cust-1',
+      userId: DEMO_CUSTOMER_ID,
+      name: 'Chidinma Okafor',
+      email: 'chidinma@zestfoods.ng',
+      phone: '0809 334 5120',
+      businessName: 'Zest Foods & Catering Ltd',
+      address: '28 Isaac John Street, Ikeja GRA, Lagos',
+      notes: 'Monthly packaging & brand design retainer client.',
+      createdAt: monthOffsetISO(5, 4),
+      updatedAt: monthOffsetISO(1, 10),
+    },
+    {
+      id: 'cust-2',
+      userId: DEMO_CUSTOMER_ID,
+      name: 'Ibrahim Musa',
+      email: 'imusa@kwaralogistics.com',
+      phone: '+234 805 718 2093',
+      businessName: 'Kwara Haulage & Logistics',
+      address: 'Plot 9 Central Business District, Abuja',
+      notes: 'Prefers WhatsApp invoice summaries before bank transfer.',
+      createdAt: monthOffsetISO(4, 12),
+      updatedAt: monthOffsetISO(0, 2),
+    },
+    {
+      id: 'cust-3',
+      userId: DEMO_CUSTOMER_ID,
+      name: 'Clara Henderson',
+      email: 'clara@northstarstudio.co.uk',
+      phone: '+44 7700 900412',
+      businessName: 'Northstar Creative UK',
+      address: '42 Shoreditch High St, London, UK',
+      notes: 'International client billed in GBP via Wise.',
+      createdAt: monthOffsetISO(3, 18),
+      updatedAt: monthOffsetISO(0, 5),
+    },
+    {
+      id: 'cust-4',
+      userId: DEMO_CUSTOMER_ID,
+      name: 'David Mensah',
+      email: 'david@brightpathcloud.com',
+      phone: '+1 415 555 0194',
+      businessName: 'BrightPath SaaS Inc.',
+      address: 'Austin, TX, United States',
+      notes: 'UI/UX sprint consulting billed in USD.',
+      createdAt: monthOffsetISO(2, 6),
+      updatedAt: monthOffsetISO(0, 4),
+    },
+    {
+      id: 'cust-5',
+      userId: DEMO_CUSTOMER_ID,
+      name: 'Ngozi Eze',
+      email: 'ngozi@verveluxe.ng',
+      phone: '0814 220 9182',
+      businessName: 'Verve Luxe Interiors',
+      address: '7 Adeola Odeku St, Victoria Island, Lagos',
+      notes: 'Showroom brochure & web catalog photography.',
+      createdAt: monthOffsetISO(1, 15),
+      updatedAt: monthOffsetISO(0, 1),
+    },
+  ];
+
+  const tundeInvoices: Invoice[] = [
+    {
+      id: 'inv-1',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-1',
+      invoiceNumber: `INV-${year}-001`,
+      description: 'Q3 Brand Identity & Packaging Refresh',
+      currency: 'NGN',
+      amount: 450000,
+      amountPaid: 450000,
+      status: 'paid',
+      issueDate: monthOffsetISO(4, 5),
+      dueDate: monthOffsetISO(4, 19),
+      notes: 'Settled in full via GTBank transfer.',
+      createdAt: monthOffsetISO(4, 5),
+      updatedAt: monthOffsetISO(4, 18),
+    },
+    {
+      id: 'inv-2',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-2',
+      invoiceNumber: `INV-${year}-002`,
+      description: 'Fleet Tracking Portal UI Design',
+      currency: 'NGN',
+      amount: 680000,
+      amountPaid: 680000,
+      status: 'paid',
+      issueDate: monthOffsetISO(3, 8),
+      dueDate: monthOffsetISO(3, 22),
+      notes: 'Two milestone transfers completed.',
+      createdAt: monthOffsetISO(3, 8),
+      updatedAt: monthOffsetISO(3, 21),
+    },
+    {
+      id: 'inv-3',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-3',
+      invoiceNumber: `INV-${year}-003`,
+      description: 'Marketing Landing Page & Icons (UK Campaign)',
+      currency: 'GBP',
+      amount: 1450,
+      amountPaid: 1450,
+      status: 'paid',
+      issueDate: monthOffsetISO(2, 10),
+      dueDate: monthOffsetISO(2, 24),
+      notes: 'Paid via Wise.',
+      createdAt: monthOffsetISO(2, 10),
+      updatedAt: monthOffsetISO(2, 22),
+    },
+    {
+      id: 'inv-4',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-1',
+      invoiceNumber: `INV-${year}-004`,
+      description: 'Product Label Print Production — Batch 2',
+      currency: 'NGN',
+      amount: 520000,
+      amountPaid: 300000,
+      status: 'overdue',
+      issueDate: addDaysISO(today, -26),
+      dueDate: addDaysISO(today, -9),
+      notes: '60% deposit received; balance overdue.',
+      createdAt: addDaysISO(today, -26),
+      updatedAt: addDaysISO(today, -14),
+    },
+    {
+      id: 'inv-5',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-4',
+      invoiceNumber: `INV-${year}-005`,
+      description: 'Dashboard Redesign Sprint — Phase 1',
+      currency: 'USD',
+      amount: 1800,
+      amountPaid: 900,
+      status: 'partially_paid',
+      issueDate: addDaysISO(today, -10),
+      dueDate: addDaysISO(today, 4),
+      notes: '50% upfront payment settled.',
+      createdAt: addDaysISO(today, -10),
+      updatedAt: addDaysISO(today, -8),
+    },
+    {
+      id: 'inv-6',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-5',
+      invoiceNumber: `INV-${year}-006`,
+      description: 'Showroom Lookbook & Digital Catalog',
+      currency: 'NGN',
+      amount: 385000,
+      amountPaid: 0,
+      status: 'unpaid',
+      issueDate: addDaysISO(today, -6),
+      dueDate: addDaysISO(today, 3),
+      notes: 'Delivered print-ready PDF.',
+      createdAt: addDaysISO(today, -6),
+      updatedAt: addDaysISO(today, -6),
+    },
+    {
+      id: 'inv-7',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-2',
+      invoiceNumber: `INV-${year}-007`,
+      description: 'Driver Dispatch Mobile Prototype',
+      currency: 'NGN',
+      amount: 290000,
+      amountPaid: 0,
+      status: 'overdue',
+      issueDate: addDaysISO(today, -21),
+      dueDate: addDaysISO(today, -5),
+      notes: 'Awaiting accounts payable sign-off.',
+      createdAt: addDaysISO(today, -21),
+      updatedAt: addDaysISO(today, -5),
+    },
+    {
+      id: 'inv-8',
+      userId: DEMO_CUSTOMER_ID,
+      customerId: 'cust-3',
+      invoiceNumber: `INV-${year}-008`,
+      description: 'Q4 Social Campaign Asset Kit',
+      currency: 'EUR',
+      amount: 950,
+      amountPaid: 0,
+      status: 'unpaid',
+      issueDate: addDaysISO(today, -2),
+      dueDate: addDaysISO(today, 12),
+      notes: 'Net 14 payment terms.',
+      createdAt: addDaysISO(today, -2),
+      updatedAt: addDaysISO(today, -2),
+    },
+  ];
+
+  const tundePayments: Payment[] = [
+    {
+      id: 'pay-1',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-1',
+      amount: 450000,
+      paymentDate: monthOffsetISO(4, 18),
+      method: 'Bank Transfer',
+      reference: 'GTB-8829104',
+      notes: 'Full payment received',
+      createdAt: monthOffsetISO(4, 18),
+    },
+    {
+      id: 'pay-2',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-2',
+      amount: 340000,
+      paymentDate: monthOffsetISO(3, 10),
+      method: 'Bank Transfer',
+      reference: 'NIP-301194',
+      notes: 'Initial 50% deposit',
+      createdAt: monthOffsetISO(3, 10),
+    },
+    {
+      id: 'pay-3',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-2',
+      amount: 340000,
+      paymentDate: monthOffsetISO(3, 21),
+      method: 'Bank Transfer',
+      reference: 'NIP-308941',
+      notes: 'Final milestone settlement',
+      createdAt: monthOffsetISO(3, 21),
+    },
+    {
+      id: 'pay-4',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-3',
+      amount: 1450,
+      paymentDate: monthOffsetISO(2, 22),
+      method: 'Wire / ACH',
+      reference: 'WISE-449102',
+      notes: 'GBP settlement via Wise',
+      createdAt: monthOffsetISO(2, 22),
+    },
+    {
+      id: 'pay-5',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-4',
+      amount: 300000,
+      paymentDate: addDaysISO(today, -14),
+      method: 'Bank Transfer',
+      reference: 'GTB-9940211',
+      notes: 'Initial deposit on print batch',
+      createdAt: addDaysISO(today, -14),
+    },
+    {
+      id: 'pay-6',
+      userId: DEMO_CUSTOMER_ID,
+      invoiceId: 'inv-5',
+      amount: 900,
+      paymentDate: addDaysISO(today, -8),
+      method: 'Card',
+      reference: 'PAY-USD-7721',
+      notes: '50% sprint kick-off payment',
+      createdAt: addDaysISO(today, -8),
+    },
+  ];
+
+  // Tenant 2: Amaka Nwosu (Separate isolated dataset)
+  const amakaCustomers: Customer[] = [
+    {
+      id: 'amaka-cust-1',
+      userId: DEMO_CUSTOMER_2_ID,
+      name: 'Bolanle Adeyemi',
+      email: 'bolanle@ikoyiboutique.ng',
+      phone: '0802 441 9001',
+      businessName: 'Ikoyi Leather Boutique',
+      address: 'Bourdillon Rd, Ikoyi, Lagos',
+      notes: 'Wholesale tote bag batch.',
+      createdAt: monthOffsetISO(1, 5),
+      updatedAt: monthOffsetISO(1, 5),
+    },
+  ];
+
+  const amakaInvoices: Invoice[] = [
+    {
+      id: 'amaka-inv-1',
+      userId: DEMO_CUSTOMER_2_ID,
+      customerId: 'amaka-cust-1',
+      invoiceNumber: `LC-${year}-001`,
+      description: '20 Handcrafted Leather Laptop Sleeves',
+      currency: 'NGN',
+      amount: 240000,
+      amountPaid: 120000,
+      status: 'partially_paid',
+      issueDate: addDaysISO(today, -5),
+      dueDate: addDaysISO(today, 7),
+      notes: '50% production deposit received.',
+      createdAt: addDaysISO(today, -5),
+      updatedAt: addDaysISO(today, -4),
+    },
+  ];
+
+  const amakaPayments: Payment[] = [
+    {
+      id: 'amaka-pay-1',
+      userId: DEMO_CUSTOMER_2_ID,
+      invoiceId: 'amaka-inv-1',
+      amount: 120000,
+      paymentDate: addDaysISO(today, -4),
+      method: 'Bank Transfer',
+      reference: 'ZEN-554120',
+      notes: 'Production deposit',
+      createdAt: addDaysISO(today, -4),
+    },
+  ];
+
+  const subscriptionPayments: SubscriptionPayment[] = [
+    {
+      id: 'subpay-1',
+      userId: DEMO_CUSTOMER_ID,
+      plan: 'starter',
+      amount: 2000,
+      currency: 'NGN',
+      provider: 'Bank Transfer (Demo Verified Sample)',
+      paymentReference: 'DEMO-REF-STR-001',
+      status: 'verified',
+      notes: 'Demo sample verified Starter subscription',
+      verifiedBy: DEMO_FOUNDER_ID,
+      verifiedAt: monthOffsetISO(0, 1),
+      createdAt: monthOffsetISO(0, 1),
+    },
+    {
+      id: 'subpay-2',
+      userId: DEMO_CUSTOMER_3_ID,
+      plan: 'pro',
+      amount: 4000,
+      currency: 'NGN',
+      provider: 'Bank Transfer',
+      paymentReference: 'UBA-TRF-88312',
+      status: 'pending',
+      notes: 'Awaiting founder confirmation before activating Pro plan',
+      verifiedBy: null,
+      verifiedAt: null,
+      createdAt: addDaysISO(today, -1),
+    },
+  ];
+
+  const supportMessages: SupportMessage[] = [
+    {
+      id: 'sup-1',
+      userId: DEMO_CUSTOMER_ID,
+      senderName: 'Tunde Adebayo',
+      senderEmail: 'tunde@adebayostudio.ng',
+      subject: 'Custom invoice prefix formatting',
+      message: 'Hello, can we use a 4-letter prefix like ADST for our 2026 invoices?',
+      status: 'resolved',
+      adminReply:
+        'Hi Tunde, yes! Open Settings -> Invoice number prefix and set it to ADST.',
+      createdAt: addDaysISO(today, -7),
+      updatedAt: addDaysISO(today, -6),
+    },
+    {
+      id: 'sup-2',
+      userId: DEMO_CUSTOMER_3_ID,
+      senderName: 'Kemi Balogun',
+      senderEmail: 'kemi@abujaprints.ng',
+      subject: 'Pro plan transfer verification',
+      message:
+        'Hi PayChase team, I submitted transfer reference UBA-TRF-88312 for the Pro plan upgrade. Kindly confirm when active.',
+      status: 'open',
+      adminReply: '',
+      createdAt: addDaysISO(today, -1),
+      updatedAt: addDaysISO(today, -1),
+    },
+  ];
+
+  return {
+    platformSettings: DEFAULT_PLATFORM_SETTINGS,
+    users,
+    tenants: {
+      [DEMO_FOUNDER_ID]: {
+        customers: [],
+        invoices: [],
+        payments: [],
+        reminderLogs: [],
+      },
+      [DEMO_CUSTOMER_ID]: {
+        customers: tundeCustomers,
+        invoices: tundeInvoices,
+        payments: tundePayments,
+        reminderLogs: [],
+      },
+      [DEMO_CUSTOMER_2_ID]: {
+        customers: amakaCustomers,
+        invoices: amakaInvoices,
+        payments: amakaPayments,
+        reminderLogs: [],
+      },
+      [DEMO_CUSTOMER_3_ID]: {
+        customers: [],
+        invoices: [],
+        payments: [],
+        reminderLogs: [],
+      },
+    },
+    subscriptionPayments,
+    supportMessages,
+  };
+}

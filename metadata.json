@@ -1,0 +1,6 @@
+{
+  "name": "PayChase",
+  "description": "Get paid. Stay in control. Track unpaid invoices, manage customer debts, monitor payment deadlines, and send payment reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
